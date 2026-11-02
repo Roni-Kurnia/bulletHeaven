@@ -1,10 +1,16 @@
 extends Area2D
-## Karakter pemain: bergerak, auto-attack musuh terdekat, bisa mati.
+## Karakter pemain: bergerak, auto-attack musuh terdekat, XP & level, bisa mati.
 ## Node (AnimatedSprite2D, CollisionShape2D, Camera2D) diatur di player.tscn.
-## Animasi yang dipakai (opsional, nama di SpriteFrames): "idle", "walk", "die".
+##
+## Animasi di SpriteFrames (huruf besar/kecil tidak masalah, semua opsional):
+##   diam   : idle / idel / stand
+##   gerak  : walk / run / move
+##   mati   : die / death / dead
 
 signal died
 signal health_changed(current: int, maximum: int)
+signal xp_changed(current: int, needed: int, level: int)
+signal leveled_up(level: int)
 
 const RADIUS := 8.0                      # dipakai untuk titik placeholder & bar HP
 
@@ -16,16 +22,24 @@ const RADIUS := 8.0                      # dipakai untuk titik placeholder & bar
 @export var bullet_speed := 260.0
 @export var bullet_damage := 1
 @export var invuln_time := 0.5           # kebal sesaat setelah kena hit
+@export var pickup_range := 60.0         # jarak gem XP mulai tertarik ke pemain
 
 # Cocok untuk nama node "Sprite2D" maupun "AnimatedSprite2D"
-@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var sprite: AnimatedSprite2D = find_child("*Sprite2D", true, false)
 @onready var cam: Camera2D = $Camera2D
 
 var health := 0
 var move_input := Vector2.ZERO           # diisi oleh main dari joystick
 var alive := true
 
+var level := 1
+var xp := 0
+var xp_needed := 5
+
 var _has_art := false
+var _anim_idle := ""
+var _anim_walk := ""
+var _anim_die := ""
 var _attack_timer := 0.0
 var _invuln := 0.0
 var _flash := 0.0
@@ -33,33 +47,79 @@ var _flash := 0.0
 
 func _ready() -> void:
 	health = max_health
-	_has_art = _check_art()
-	_play("idle")
+	xp_needed = _xp_for_level(level)
+	_setup_animations()
+	_update_animation(false)
+	health_changed.emit(health, max_health)
+	xp_changed.emit(xp, xp_needed, level)
+
+
+# ---------- Animasi ----------
+
+func _setup_animations() -> void:
+	var frames := sprite.sprite_frames
+	if frames == null:
+		return
+	for anim in frames.get_animation_names():
+		if frames.get_frame_count(anim) > 0:
+			_has_art = true
+	if not _has_art:
+		return
+	_anim_idle = _find_anim(["idle", "idel", "stand"])
+	_anim_walk = _find_anim(["walk", "run", "move"])
+	_anim_die = _find_anim(["die", "death", "dead"])
+
+
+func _find_anim(candidates: Array) -> String:
+	for anim in sprite.sprite_frames.get_animation_names():
+		if String(anim).to_lower() in candidates:
+			return String(anim)
+	return ""
+
+
+func _update_animation(moving: bool) -> void:
+	if not _has_art:
+		return
+	var want := _anim_walk if moving else _anim_idle
+	if want == "":
+		if not moving:
+			# tidak ada animasi idle: diam di frame pertama
+			sprite.stop()
+			sprite.frame = 0
+		return
+	if sprite.animation != want or not sprite.is_playing():
+		sprite.play(want)
+
+
+# ---------- XP & level ----------
+
+func _xp_for_level(l: int) -> int:
+	return 5 + (l - 1) * 4               # Lv1->2: 5, Lv2->3: 9, Lv3->4: 13, ...
+
+
+func add_xp(amount: int) -> void:
+	if not alive:
+		return
+	xp += amount
+	while xp >= xp_needed:
+		xp -= xp_needed
+		level += 1
+		xp_needed = _xp_for_level(level)
+		_apply_level_bonus()
+		leveled_up.emit(level)
+	xp_changed.emit(xp, xp_needed, level)
+
+
+func _apply_level_bonus() -> void:
+	max_health += 10
+	health = min(max_health, health + 20)
+	attack_interval = max(0.12, attack_interval * 0.96)
+	if level % 5 == 0:
+		bullet_damage += 1
 	health_changed.emit(health, max_health)
 
 
-func _check_art() -> bool:
-	var frames := sprite.sprite_frames
-	if frames == null:
-		return false
-	for anim in frames.get_animation_names():
-		if frames.get_frame_count(anim) > 0:
-			return true
-	return false
-
-
-func _play(anim: String) -> void:
-	if not _has_art:
-		return
-	var frames := sprite.sprite_frames
-	if frames.has_animation(anim):
-		if sprite.animation != anim or not sprite.is_playing():
-			sprite.play(anim)
-	elif anim == "idle":
-		# tidak ada animasi idle: berhenti di frame pertama
-		sprite.stop()
-		sprite.frame = 0
-
+# ---------- Loop utama ----------
 
 func _physics_process(delta: float) -> void:
 	if not alive:
@@ -78,7 +138,7 @@ func _physics_process(delta: float) -> void:
 	position += dir * speed * delta
 	if dir.x != 0.0:
 		sprite.flip_h = dir.x < 0.0      # hadap kiri/kanan
-	_play("walk" if dir.length() > 0.1 else "idle")
+	_update_animation(dir.length() > 0.1)  # diam -> kembali ke idle
 
 	# Serangan otomatis
 	_attack_timer -= delta
@@ -137,7 +197,8 @@ func take_damage(amount: int) -> void:
 	health_changed.emit(health, max_health)
 	if health <= 0:
 		alive = false
-		_play("die")
+		if _has_art and _anim_die != "":
+			sprite.play(_anim_die)
 		died.emit()
 
 

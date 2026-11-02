@@ -49,7 +49,7 @@ animations = [{
 "texture": SubResource("AtlasTexture_58ae2")
 }],
 "loop": true,
-"name": &"idel",
+"name": &"idle",
 "speed": 5.0
 }, {
 "frames": [{
@@ -74,7 +74,7 @@ bullet_scene = ExtResource("2")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_xa75v")
-animation = &"idel"
+animation = &"idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")

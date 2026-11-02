@@ -8,11 +8,12 @@ signal killed
 const RADIUS := 6.0                      # untuk titik placeholder
 
 # Cocok untuk nama node "Sprite2D" maupun "AnimatedSprite2D"
-@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var sprite: AnimatedSprite2D = find_child("*Sprite2D", true, false)
 
 var speed := 40.0
 var health := 3
 var contact_damage := 10
+var xp_value := 1                        # XP yang dijatuhkan saat mati
 var target: Node2D = null
 
 var _has_art := false

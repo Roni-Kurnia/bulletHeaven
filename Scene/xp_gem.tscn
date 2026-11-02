@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3 uid="uid://kfcmc32kl315"]
+
+[ext_resource type="Texture2D" uid="uid://dxcsbeip6tdi1" path="res://Asset/xpGem.png" id="1_rllss"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rllss"]
+atlas = ExtResource("1_rllss")
+region = Rect2(0, 0, 8, 8)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tpdwm"]
+atlas = ExtResource("1_rllss")
+region = Rect2(8, 0, 8, 8)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_bxaip"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rllss")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tpdwm")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[node name="XPGem" type="Node2D"]
+z_index = -1
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_bxaip")

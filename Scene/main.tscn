@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://kd03mhnlqu4h"]
 
-[ext_resource type="Script" uid="uid://3precaj5uoem" path="res://Script/main.gd" id="1"]
+[ext_resource type="Script" uid="uid://h8aj64gyj02d" path="res://Script/main.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://cteyrb0k2b373" path="res://Scene/player.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://bc5dpdqhsmmkx" path="res://Scene/enemy.tscn" id="3"]
 
