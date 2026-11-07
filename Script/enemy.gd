@@ -11,8 +11,8 @@ const RADIUS := 6.0                      # untuk titik placeholder
 @onready var sprite: AnimatedSprite2D = find_child("*Sprite2D", true, false)
 
 var speed := 40.0
-var health := 3
-var contact_damage := 10
+var health := 20.0
+var contact_damage := 10.0
 var xp_value := 1                        # XP yang dijatuhkan saat mati
 var target: Node2D = null
 
@@ -70,7 +70,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: float) -> void:
 	if _dying:
 		return
 	health -= amount

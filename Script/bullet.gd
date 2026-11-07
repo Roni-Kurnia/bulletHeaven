@@ -7,7 +7,7 @@ extends Area2D
 @onready var sprite: AnimatedSprite2D = find_child("*Sprite2D", true, false)
 
 var velocity := Vector2.ZERO
-var damage := 1
+var damage := 10.0
 var life := 1.5
 
 var _has_art := false

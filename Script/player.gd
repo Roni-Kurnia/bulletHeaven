@@ -1,6 +1,9 @@
 extends Area2D
-## Karakter pemain: bergerak, auto-attack musuh terdekat, XP & level, bisa mati.
+## Karakter pemain: bergerak, auto-attack musuh terdekat, XP & level, stat, bisa mati.
 ## Node (AnimatedSprite2D, CollisionShape2D, Camera2D) diatur di player.tscn.
+##
+## Stat: ATK (damage peluru), HP, DEF (mengurangi damage yang diterima).
+## Upgrade stat dipilih lewat menu di main.gd -> apply_upgrade().
 ##
 ## Animasi di SpriteFrames (huruf besar/kecil tidak masalah, semua opsional):
 ##   diam   : idle / idel / stand
@@ -8,19 +11,23 @@ extends Area2D
 ##   mati   : die / death / dead
 
 signal died
-signal health_changed(current: int, maximum: int)
+signal health_changed(current: float, maximum: float)
 signal xp_changed(current: int, needed: int, level: int)
 signal leveled_up(level: int)
 
 const RADIUS := 8.0                      # dipakai untuk titik placeholder & bar HP
+const DEF_SCALE := 50.0                  # makin besar, DEF makin lemah
+const UPGRADE_MULT := 1.1                # +10% per upgrade
 
 @export var bullet_scene: PackedScene
 @export var speed := 90.0
-@export var max_health := 100
+@export var max_health := 100.0          # stat HP
+@export var attack := 10.0               # stat ATK (damage per peluru)
+@export var defense := 10.0              # stat DEF
+@export var attack_per_level := 2.0      # tambahan ATK setiap naik level
 @export var attack_interval := 0.35      # detik antar tembakan
 @export var attack_range := 170.0        # jarak maksimum target
 @export var bullet_speed := 260.0
-@export var bullet_damage := 1
 @export var invuln_time := 0.5           # kebal sesaat setelah kena hit
 @export var pickup_range := 60.0         # jarak gem XP mulai tertarik ke pemain
 
@@ -28,7 +35,7 @@ const RADIUS := 8.0                      # dipakai untuk titik placeholder & bar
 @onready var sprite: AnimatedSprite2D = find_child("*Sprite2D", true, false)
 @onready var cam: Camera2D = $Camera2D
 
-var health := 0
+var health := 0.0
 var move_input := Vector2.ZERO           # diisi oleh main dari joystick
 var alive := true
 
@@ -52,6 +59,27 @@ func _ready() -> void:
 	_update_animation(false)
 	health_changed.emit(health, max_health)
 	xp_changed.emit(xp, xp_needed, level)
+
+
+# ---------- Stat & upgrade ----------
+
+## Pengurangan damage dari DEF, 0.0 - 1.0 (DEF 10 -> sekitar 17%)
+func get_damage_reduction() -> float:
+	return defense / (defense + DEF_SCALE)
+
+
+## kind: "hp", "atk", atau "def" -> masing-masing naik 10%
+func apply_upgrade(kind: String) -> void:
+	match kind:
+		"hp":
+			var old_max := max_health
+			max_health = old_max * UPGRADE_MULT
+			health += max_health - old_max   # tambahan HP ikut mengisi darah
+			health_changed.emit(health, max_health)
+		"atk":
+			attack *= UPGRADE_MULT
+		"def":
+			defense *= UPGRADE_MULT
 
 
 # ---------- Animasi ----------
@@ -105,18 +133,9 @@ func add_xp(amount: int) -> void:
 		xp -= xp_needed
 		level += 1
 		xp_needed = _xp_for_level(level)
-		_apply_level_bonus()
+		attack += attack_per_level           # tiap naik level: ATK +2
 		leveled_up.emit(level)
 	xp_changed.emit(xp, xp_needed, level)
-
-
-func _apply_level_bonus() -> void:
-	max_health += 10
-	health = min(max_health, health + 20)
-	attack_interval = max(0.12, attack_interval * 0.96)
-	if level % 5 == 0:
-		bullet_damage += 1
-	health_changed.emit(health, max_health)
 
 
 # ---------- Loop utama ----------
@@ -183,19 +202,20 @@ func _shoot(target: Node2D) -> void:
 	var dir := (target.position - position).normalized()
 	b.position = position
 	b.velocity = dir * bullet_speed
-	b.damage = bullet_damage
+	b.damage = attack                    # damage peluru = stat ATK
 	b.rotation = dir.angle()             # sprite peluru menghadap arah tembak
 	get_parent().add_child(b)
 
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: float) -> void:
 	if not alive:
 		return
-	health = max(0, health - amount)
+	var dmg := amount * (1.0 - get_damage_reduction())   # DEF mengurangi damage
+	health = maxf(0.0, health - dmg)
 	_invuln = invuln_time
 	_flash = 0.15
 	health_changed.emit(health, max_health)
-	if health <= 0:
+	if health <= 0.0:
 		alive = false
 		if _has_art and _anim_die != "":
 			sprite.play(_anim_die)
@@ -217,6 +237,6 @@ func _draw() -> void:
 	# Bar HP kecil di bawah karakter
 	if alive:
 		var w := 20.0
-		var ratio := float(health) / float(max_health)
+		var ratio := clampf(health / max_health, 0.0, 1.0)
 		draw_rect(Rect2(-w / 2.0, RADIUS + 3.0, w, 2.0), Color(0.2, 0.2, 0.2))
 		draw_rect(Rect2(-w / 2.0, RADIUS + 3.0, w * ratio, 2.0), Color(0.3, 1.0, 0.4))

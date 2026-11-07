@@ -1,6 +1,8 @@
 extends Node2D
-## Scene utama: joystick sentuh, spawner musuh, XP/level di HUD, game over.
+## Scene utama: joystick sentuh, spawner musuh, XP/level, menu upgrade tiap 30 detik,
+## HUD, game over.
 ## Player, joystick (Control polos), dan label sudah ada sebagai node di main.tscn.
+## Menu upgrade dibuat lewat kode di _build_upgrade_ui().
 
 const MAX_ENEMIES := 300
 const SPAWN_MARGIN := 24.0               # jarak spawn di luar tepi layar
@@ -10,6 +12,14 @@ const JOY_DEAD := 4.0                    # zona mati joystick (px)
 const XP_BAR_HEIGHT := 5.0
 const GEM_COLLECT_RANGE := 8.0           # jarak gem otomatis terambil
 const GEM_MAGNET_SPEED := 200.0          # kecepatan gem tertarik ke pemain
+const UPGRADE_EVERY_LEVELS := 5          # menu upgrade muncul tiap kelipatan level ini
+
+# Warna menu upgrade
+const LILAC := Color("c8a2c8")           # warna hover / ditekan
+const LILAC_DEEP := Color("b496c8")      # sedikit lebih gelap saat ditekan
+const BTN_BG := Color(0.16, 0.16, 0.24)
+const BTN_BORDER := Color(0.55, 0.5, 0.7)
+const BTN_TEXT_DARK := Color(0.1, 0.08, 0.15)
 
 @export var enemy_scene: PackedScene
 @export var gem_scene: PackedScene       # kalau kosong, dimuat dari res://xp_gem.tscn
@@ -37,6 +47,11 @@ var _banner_time := 0.0                  # lama tulisan LEVEL UP tampil
 var _spawn_timer := 1.0
 var _gems: Array = []                    # gem XP yang sedang ada di lantai
 
+var _pending_upgrades := 0               # upgrade yang menunggu dipilih
+var _upgrade_title: Label
+var _upgrade_layer: CanvasLayer
+var _upgrade_buttons: Dictionary = {}    # "hp"/"atk"/"def" -> Button
+
 
 func _ready() -> void:
 	randomize()
@@ -47,6 +62,7 @@ func _ready() -> void:
 	player.health_changed.connect(_on_health_changed)
 	player.xp_changed.connect(_on_xp_changed)
 	player.leveled_up.connect(_on_leveled_up)
+	_build_upgrade_ui()
 	_update_info()
 
 
@@ -63,6 +79,7 @@ func _process(delta: float) -> void:
 		return
 
 	elapsed += delta
+
 	player.move_input = joy_output
 	_update_gems(delta)
 
@@ -77,6 +94,93 @@ func _process(delta: float) -> void:
 
 	_update_info()
 
+
+# ---------- Menu upgrade ----------
+
+func _build_upgrade_ui() -> void:
+	_upgrade_layer = CanvasLayer.new()
+	_upgrade_layer.layer = 10
+	_upgrade_layer.process_mode = Node.PROCESS_MODE_ALWAYS   # tetap aktif saat game pause
+	_upgrade_layer.visible = false
+	add_child(_upgrade_layer)
+
+	# Latar gelap (juga menahan sentuhan ke game di belakangnya)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.65)
+	_upgrade_layer.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var center := CenterContainer.new()
+	dim.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	center.add_child(box)
+
+	_upgrade_title = Label.new()
+	_upgrade_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_upgrade_title.add_theme_font_size_override("font_size", 20)
+	box.add_child(_upgrade_title)
+
+	for kind in ["hp", "atk", "def"]:
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(260, 64)
+		btn.add_theme_font_size_override("font_size", 16)
+		# Normal gelap; hover & ditekan = background lilac
+		btn.add_theme_stylebox_override("normal", _make_style(BTN_BG))
+		btn.add_theme_stylebox_override("hover", _make_style(LILAC))
+		btn.add_theme_stylebox_override("pressed", _make_style(LILAC_DEEP))
+		btn.add_theme_stylebox_override("hover_pressed", _make_style(LILAC_DEEP))
+		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		btn.add_theme_color_override("font_hover_color", BTN_TEXT_DARK)
+		btn.add_theme_color_override("font_pressed_color", BTN_TEXT_DARK)
+		btn.add_theme_color_override("font_hover_pressed_color", BTN_TEXT_DARK)
+		btn.pressed.connect(_on_upgrade_chosen.bind(kind))
+		box.add_child(btn)
+		_upgrade_buttons[kind] = btn
+
+
+func _make_style(bg: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = BTN_BORDER
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(8)
+	s.set_content_margin_all(10)
+	return s
+
+
+func _show_upgrade_menu() -> void:
+	if game_over:
+		return
+	# Lepas joystick supaya karakter tidak terus berjalan setelah menu ditutup
+	joy_output = Vector2.ZERO
+	_joy_touch = -1
+	joystick.queue_redraw()
+
+	_upgrade_title.text = "LEVEL %d\nPilih satu upgrade" % player.level
+	var m: float = player.UPGRADE_MULT
+	_upgrade_buttons["hp"].text = "+10%% HP\n%d  ->  %d" % [ceili(player.max_health), ceili(player.max_health * m)]
+	_upgrade_buttons["atk"].text = "+10%% ATK\n%.1f  ->  %.1f" % [player.attack, player.attack * m]
+	_upgrade_buttons["def"].text = "+10%% DEF\n%.1f  ->  %.1f" % [player.defense, player.defense * m]
+
+	_upgrade_layer.visible = true
+	get_tree().paused = true
+
+
+func _on_upgrade_chosen(kind: String) -> void:
+	player.apply_upgrade(kind)
+	_pending_upgrades = maxi(0, _pending_upgrades - 1)
+	if _pending_upgrades > 0:
+		_show_upgrade_menu()             # masih ada upgrade yang tertunda
+		return
+	_upgrade_layer.visible = false
+	get_tree().paused = false
+	_update_info()
+
+
+# ---------- Musuh ----------
 
 func _spawn_enemy() -> void:
 	if enemy_scene == null:
@@ -95,9 +199,9 @@ func _spawn_enemy() -> void:
 	var e = enemy_scene.instantiate()
 	e.position = player.position + offset
 	e.target = player
-	e.health = 2 + int(elapsed / 45.0)   # makin lama makin tebal
+	e.health = 20.0 + float(int(elapsed / 45.0)) * 10.0   # makin lama makin tebal
 	e.speed = 40.0 + min(elapsed * 0.3, 30.0)
-	e.xp_value = 1 + int(elapsed / 90.0) # makin lama makin banyak XP
+	e.xp_value = 1 + int(elapsed / 90.0)                  # makin lama makin banyak XP
 	e.killed.connect(_on_enemy_killed.bind(e))
 	enemy_count += 1
 	add_child(e)
@@ -108,6 +212,8 @@ func _on_enemy_killed(e: Node2D) -> void:
 	enemy_count -= 1
 	_drop_gem(e.position, e.xp_value)
 
+
+# ---------- Gem XP ----------
 
 func _drop_gem(pos: Vector2, value: int) -> void:
 	if gem_scene == null:
@@ -158,7 +264,9 @@ func _update_gems(delta: float) -> void:
 			g.position = g.position.move_toward(player.position, GEM_MAGNET_SPEED * delta)
 
 
-func _on_health_changed(_current: int, _maximum: int) -> void:
+# ---------- Signal player & HUD ----------
+
+func _on_health_changed(_current: float, _maximum: float) -> void:
 	_update_info()
 
 
@@ -173,7 +281,13 @@ func _on_xp_changed(current: int, needed: int, level: int) -> void:
 func _on_leveled_up(level: int) -> void:
 	if game_over:
 		return
-	message_label.text = "LEVEL UP!\nLv %d" % level
+	# Kelipatan 5: game berhenti dan pemain memilih upgrade
+	if level % UPGRADE_EVERY_LEVELS == 0:
+		_pending_upgrades += 1
+		if not _upgrade_layer.visible:
+			_show_upgrade_menu()
+		return
+	message_label.text = "LEVEL UP!\nLv %d\nATK +%d" % [level, int(player.attack_per_level)]
 	message_label.visible = true
 	_banner_time = 1.0
 
@@ -189,8 +303,11 @@ func _on_player_died() -> void:
 
 
 func _update_info() -> void:
-	info_label.text = "HP %d/%d   Lv %d\nXP %d/%d   Kill %d   %s" % [
-		player.health, player.max_health, _level, _xp, _xp_needed, kills, _time_text()
+	var next_upgrade_level := (floori(_level / float(UPGRADE_EVERY_LEVELS)) + 1) * UPGRADE_EVERY_LEVELS
+	info_label.text = "HP %d/%d   Lv %d\nATK %.1f   DEF %.1f   Upg Lv%d\nXP %d/%d   Kill %d   %s" % [
+		ceili(player.health), ceili(player.max_health), _level,
+		player.attack, player.defense, next_upgrade_level,
+		_xp, _xp_needed, kills, _time_text()
 	]
 
 
@@ -198,6 +315,8 @@ func _time_text() -> String:
 	var s := int(elapsed)
 	return "%d:%02d" % [floori(s / 60.0), s % 60]
 
+
+# ---------- Input ----------
 
 func _input(event: InputEvent) -> void:
 	# Game over: tap untuk restart
@@ -231,6 +350,8 @@ func _input(event: InputEvent) -> void:
 			joy_output = off / JOY_MAX if off.length() > JOY_DEAD else Vector2.ZERO
 			joystick.queue_redraw()
 
+
+# ---------- Gambar ----------
 
 # Digambar pada node Joystick lewat signal draw: bar XP + joystick
 func _draw_ui() -> void:
