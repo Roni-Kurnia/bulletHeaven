@@ -62,7 +62,7 @@ var _pause_button: Button
 func _ready() -> void:
 	randomize()
 	if gem_scene == null:
-		gem_scene = load("res://Scene/xp_gem.tscn")
+		gem_scene = load("res://xp_gem.tscn")
 	joystick.draw.connect(_draw_ui)
 	player.died.connect(_on_player_died)
 	player.health_changed.connect(_on_health_changed)

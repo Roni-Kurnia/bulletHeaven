@@ -1,9 +1,8 @@
-[gd_scene load_steps=5 format=3 uid="uid://ccq4pdbhm7xx6"]
+[gd_scene load_steps=4 format=3 uid="uid://kd03mhnlqu4h"]
 
-[ext_resource type="Script" uid="uid://r64c5p7iyumg" path="res://Script/main.gd" id="1"]
+[ext_resource type="Script" uid="uid://h8aj64gyj02d" path="res://Script/main.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://cteyrb0k2b373" path="res://Scene/player.tscn" id="2"]
 [ext_resource type="PackedScene" uid="uid://bc5dpdqhsmmkx" path="res://Scene/enemy.tscn" id="3"]
-[ext_resource type="PackedScene" uid="uid://nj12s8iqoxwq" path="res://Scene/pause_menu.tscn" id="4"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
@@ -31,6 +30,7 @@ theme_override_font_sizes/font_size = 14
 text = "HP"
 
 [node name="MessageLabel" type="Label" parent="UI"]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -39,5 +39,3 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="PauseMenu" parent="." instance=ExtResource("4")]
