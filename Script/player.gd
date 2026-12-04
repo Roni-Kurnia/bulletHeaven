@@ -30,6 +30,7 @@ const UPGRADE_MULT := 1.1                # +10% per upgrade
 @export var bullet_speed := 260.0
 @export var invuln_time := 0.5           # kebal sesaat setelah kena hit
 @export var pickup_range := 60.0         # jarak gem XP mulai tertarik ke pemain
+@export var camera_zoom := 2.0           # makin besar, karakter makin besar di layar
 
 # Cocok untuk nama node "Sprite2D" maupun "AnimatedSprite2D"
 @onready var sprite: AnimatedSprite2D = find_child("*Sprite2D", true, false)
@@ -55,6 +56,7 @@ var _flash := 0.0
 func _ready() -> void:
 	health = max_health
 	xp_needed = _xp_for_level(level)
+	cam.zoom = Vector2(camera_zoom, camera_zoom)
 	_setup_animations()
 	_update_animation(false)
 	health_changed.emit(health, max_health)

@@ -1,0 +1,305 @@
+[gd_scene load_steps=7 format=3 uid="uid://nj12s8iqoxwq"]
+
+[sub_resource type="StyleBoxEmpty" id="btn_focus"]
+
+[sub_resource type="StyleBoxFlat" id="btn_hover"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.784, 0.635, 0.784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.5, 0.7, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="btn_pressed"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.706, 0.588, 0.784, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.5, 0.7, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="btn_normal"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.16, 0.16, 0.24, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.5, 0.7, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="Theme" id="pause_theme"]
+default_font_size = 16
+Button/colors/font_hover_color = Color(0.1, 0.08, 0.15, 1)
+Button/colors/font_hover_pressed_color = Color(0.1, 0.08, 0.15, 1)
+Button/colors/font_pressed_color = Color(0.1, 0.08, 0.15, 1)
+Button/styles/focus = SubResource("btn_focus")
+Button/styles/hover = SubResource("btn_hover")
+Button/styles/hover_pressed = SubResource("btn_pressed")
+Button/styles/normal = SubResource("btn_normal")
+Button/styles/pressed = SubResource("btn_pressed")
+
+[sub_resource type="StyleBoxTexture" id="panel_style"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 11
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("pause_theme")
+color = Color(0, 0, 0, 0.65)
+
+[node name="Center" type="CenterContainer" parent="Dim"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Dim/Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("panel_style")
+
+[node name="MenuPage" type="VBoxContainer" parent="Dim/Center/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Dim/Center/Panel/MenuPage"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "PAUSE"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Dim/Center/Panel/MenuPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+text = "Resume"
+
+[node name="QuitButton" type="Button" parent="Dim/Center/Panel/MenuPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+text = "Quit"
+
+[node name="SettingButton" type="Button" parent="Dim/Center/Panel/MenuPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+text = "Setting"
+
+[node name="CharacterButton" type="Button" parent="Dim/Center/Panel/MenuPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+text = "Character"
+
+[node name="CharacterPage" type="VBoxContainer" parent="Dim/Center/Panel"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Dim/Center/Panel/CharacterPage"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "CHARACTER"
+horizontal_alignment = 1
+
+[node name="Grid" type="GridContainer" parent="Dim/Center/Panel/CharacterPage"]
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="NameLevel" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Level"
+
+[node name="ValLevel" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="NameXp" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "XP"
+
+[node name="ValXp" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="NameHp" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "HP"
+
+[node name="ValHp" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="NameAtk" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "ATK"
+
+[node name="ValAtk" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="NameDef" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "DEF"
+
+[node name="ValDef" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="NameSpeed" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Speed"
+
+[node name="ValSpeed" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="NameKill" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Kill"
+
+[node name="ValKill" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="NameTime" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Waktu"
+
+[node name="ValTime" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="NameUpgrade" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Upgrade"
+
+[node name="ValUpgrade" type="Label" parent="Dim/Center/Panel/CharacterPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+
+[node name="CharBackButton" type="Button" parent="Dim/Center/Panel/CharacterPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+focus_mode = 0
+text = "Kembali"
+
+[node name="SettingsPage" type="VBoxContainer" parent="Dim/Center/Panel"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Dim/Center/Panel/SettingsPage"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "SETTING"
+horizontal_alignment = 1
+
+[node name="ZoomLabel" type="Label" parent="Dim/Center/Panel/SettingsPage"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Zoom kamera: 2.0x"
+
+[node name="ZoomSlider" type="HSlider" parent="Dim/Center/Panel/SettingsPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+min_value = 1.0
+max_value = 4.0
+step = 0.5
+value = 2.0
+
+[node name="SettingBackButton" type="Button" parent="Dim/Center/Panel/SettingsPage"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+focus_mode = 0
+text = "Kembali"
