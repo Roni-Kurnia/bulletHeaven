@@ -1,4 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://bqbpvnsvl21d1"]
+[gd_scene load_steps=9 format=3 uid="uid://cygcpnw0k5vny"]
+
+[ext_resource type="Script" uid="uid://cjft1tbdjcuyq" path="res://Script/pause_menu.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cdcpq230ai1wj" path="res://Asset/tiles/popup_panel.png" id="2"]
 
 [sub_resource type="StyleBoxEmpty" id="btn_focus"]
 
@@ -66,6 +69,7 @@ content_margin_left = 20.0
 content_margin_top = 20.0
 content_margin_right = 20.0
 content_margin_bottom = 20.0
+texture = ExtResource("2")
 texture_margin_left = 16.0
 texture_margin_top = 16.0
 texture_margin_right = 16.0
@@ -73,9 +77,15 @@ texture_margin_bottom = 16.0
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
+process_thread_group = 1
+process_thread_group_order = -1
+process_thread_messages = 0
 layer = 11
+visible = false
+script = ExtResource("1")
 
 [node name="Dim" type="ColorRect" parent="."]
+layout_direction = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

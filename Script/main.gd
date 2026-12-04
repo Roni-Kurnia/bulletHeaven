@@ -22,7 +22,7 @@ const BTN_BORDER := Color(0.55, 0.5, 0.7)
 const BTN_TEXT_DARK := Color(0.1, 0.08, 0.15)
 
 @export var enemy_scene: PackedScene
-@export var gem_scene: PackedScene       # kalau kosong, dimuat dari res://xp_gem.tscn
+@export var gem_scene: PackedScene       # kalau kosong, dimuat dari res://Scene/xp_gem.tscn
 @export var show_grid := true            # matikan kalau sudah punya background / TileMap
 
 @onready var player: Area2D = $Player
@@ -62,7 +62,7 @@ var _pause_button: Button
 func _ready() -> void:
 	randomize()
 	if gem_scene == null:
-		gem_scene = load("res://xp_gem.tscn")
+		gem_scene = load("res://Scene/xp_gem.tscn")
 	joystick.draw.connect(_draw_ui)
 	player.died.connect(_on_player_died)
 	player.health_changed.connect(_on_health_changed)
