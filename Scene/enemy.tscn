@@ -1,21 +1,21 @@
 [gd_scene load_steps=9 format=3 uid="uid://bc5dpdqhsmmkx"]
 
-[ext_resource type="Script" uid="uid://b0gd4bwhi381s" path="res://Script/enemy.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://qg30v3b2ixm8" path="res://Asset/slime.png" id="2_4jekx"]
+[ext_resource type="Script" uid="uid://bw82bxiofoiro" path="res://Script/enemy.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://d2i0uiywfel7h" path="res://Asset/enemy2.png" id="2_4jekx"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_vmi60"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_s685e"]
 atlas = ExtResource("2_4jekx")
 region = Rect2(32, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_hti8k"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_n6qjc"]
 atlas = ExtResource("2_4jekx")
 region = Rect2(48, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_4jekx"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_vmi60"]
 atlas = ExtResource("2_4jekx")
 region = Rect2(0, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_s685e"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_hti8k"]
 atlas = ExtResource("2_4jekx")
 region = Rect2(16, 0, 16, 16)
 
@@ -23,10 +23,10 @@ region = Rect2(16, 0, 16, 16)
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_vmi60")
+"texture": SubResource("AtlasTexture_s685e")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_hti8k")
+"texture": SubResource("AtlasTexture_n6qjc")
 }],
 "loop": true,
 "name": &"die",
@@ -34,10 +34,10 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_4jekx")
+"texture": SubResource("AtlasTexture_vmi60")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_s685e")
+"texture": SubResource("AtlasTexture_hti8k")
 }],
 "loop": true,
 "name": &"walk",
@@ -48,7 +48,6 @@ animations = [{
 radius = 6.0
 
 [node name="Enemy" type="Area2D"]
-modulate = Color(0.79607844, 0.015686275, 0.45882353, 1)
 collision_layer = 2
 collision_mask = 0
 monitoring = false

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qg30v3b2ixm8"
-path="res://.godot/imported/slime.png-8e649d2fa227983be69a146a0899445d.ctex"
+uid="uid://cdcpq230ai1wj"
+path="res://.godot/imported/tileSet_popUp.png-00236df2dc9657250582b1815cc26a9f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Asset/slime.png"
-dest_files=["res://.godot/imported/slime.png-8e649d2fa227983be69a146a0899445d.ctex"]
+source_file="res://Asset/tiles/tileSet_popUp.png"
+dest_files=["res://.godot/imported/tileSet_popUp.png-00236df2dc9657250582b1815cc26a9f.ctex"]
 
 [params]
 

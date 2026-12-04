@@ -1,12 +1,12 @@
 [gd_scene load_steps=5 format=3 uid="uid://kfcmc32kl315"]
 
-[ext_resource type="Texture2D" uid="uid://dxcsbeip6tdi1" path="res://Asset/xpGem.png" id="1_rllss"]
+[ext_resource type="Texture2D" uid="uid://d4esmcmvwogs0" path="res://Asset/xpGem2.png" id="1_rllss"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_rllss"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_tpdwm"]
 atlas = ExtResource("1_rllss")
 region = Rect2(0, 0, 8, 8)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_tpdwm"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_bxaip"]
 atlas = ExtResource("1_rllss")
 region = Rect2(8, 0, 8, 8)
 
@@ -14,10 +14,10 @@ region = Rect2(8, 0, 8, 8)
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_rllss")
+"texture": SubResource("AtlasTexture_tpdwm")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_tpdwm")
+"texture": SubResource("AtlasTexture_bxaip")
 }],
 "loop": true,
 "name": &"default",

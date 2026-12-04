@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://caf2rj2uvf84k"
-path="res://.godot/imported/witch.png-ee5e922bf6dea865a0d269f0cb93e3dd.ctex"
+uid="uid://d24jop2np0om4"
+path="res://.godot/imported/mc2.png-997cf49404fc6deaa6324b7f1a2f9e8d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Asset/witch.png"
-dest_files=["res://.godot/imported/witch.png-ee5e922bf6dea865a0d269f0cb93e3dd.ctex"]
+source_file="res://Asset/mc2.png"
+dest_files=["res://.godot/imported/mc2.png-997cf49404fc6deaa6324b7f1a2f9e8d.ctex"]
 
 [params]
 

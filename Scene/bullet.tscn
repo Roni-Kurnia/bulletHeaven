@@ -1,7 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="uid://c2ct63lg17m8w"]
+[gd_scene load_steps=8 format=3 uid="uid://c2ct63lg17m8w"]
 
-[ext_resource type="Script" uid="uid://cwgg74u1sbyn5" path="res://Script/bullet.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://c6j1is6s7btiv" path="res://Asset/bullet.png" id="2_k7h5k"]
+[ext_resource type="Script" uid="uid://4qkq6kd630sa" path="res://Script/bullet.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dabtoyfjdb5gm" path="res://Asset/bullet2.png" id="2_k7h5k"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_jm66p"]
 atlas = ExtResource("2_k7h5k")
@@ -11,6 +11,10 @@ region = Rect2(0, 0, 8, 8)
 atlas = ExtResource("2_k7h5k")
 region = Rect2(8, 0, 8, 8)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_kt36j"]
+atlas = ExtResource("2_k7h5k")
+region = Rect2(16, 0, 8, 8)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_sj187"]
 animations = [{
 "frames": [{
@@ -19,6 +23,9 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_sj187")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kt36j")
 }],
 "loop": true,
 "name": &"default",
@@ -35,6 +42,7 @@ script = ExtResource("1")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 sprite_frames = SubResource("SpriteFrames_sj187")
+frame_progress = 0.38792083
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_1")
